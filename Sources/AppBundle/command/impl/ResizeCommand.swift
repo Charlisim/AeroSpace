@@ -9,7 +9,10 @@ struct ResizeCommand: Command {
         guard let target = args.resolveTargetOrReportError(env, io) else { return .fail }
 
         let candidates = target.windowOrNil?.parentsWithSelf
-            .filter { ($0.parent as? TilingContainer)?.layout == .tiles }
+            .filter {
+                let layout = ($0.parent as? TilingContainer)?.layout
+                return layout == .tiles || layout == .dwindle
+            }
             ?? []
 
         let orientation: Orientation?

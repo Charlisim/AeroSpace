@@ -151,10 +151,16 @@ extension TilingContainer {
                 try await children[0].layoutRecursive(point, width: width, height: height, virtual: virtual, context)
             case 2:
                 let rawGap = context.resolvedGaps.inner.get(orientation).toDouble()
-                let firstPhysicalSize = ((orientation == .h ? width : height) - rawGap / 2) / 2
-                let secondPhysicalSize = ((orientation == .h ? width : height) - rawGap / 2) - firstPhysicalSize
-                let firstVirtualSize = (orientation == .h ? virtual.width : virtual.height) / 2
-                let secondVirtualSize = (orientation == .h ? virtual.width : virtual.height) - firstVirtualSize
+                let firstWeight = children[0].getWeight(orientation)
+                let secondWeight = children[1].getWeight(orientation)
+                let totalWeight = firstWeight + secondWeight
+                let firstRatio = totalWeight > 0 ? firstWeight / totalWeight : 0.5
+                let physicalSize = (orientation == .h ? width : height) - rawGap / 2
+                let virtualSize = orientation == .h ? virtual.width : virtual.height
+                let firstPhysicalSize = physicalSize * firstRatio
+                let secondPhysicalSize = physicalSize - firstPhysicalSize
+                let firstVirtualSize = virtualSize * firstRatio
+                let secondVirtualSize = virtualSize - firstVirtualSize
 
                 try await children[0].layoutRecursive(
                     point,

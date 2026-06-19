@@ -28,11 +28,12 @@ struct SplitCommand: Command {
                     parent.changeOrientation(orientation)
                 } else {
                     let data = window.unbindFromParent()
+                    let layout = parent.layout == .dwindle ? Layout.dwindle : .tiles
                     let newParent = TilingContainer(
                         parent: parent,
                         adaptiveWeight: data.adaptiveWeight,
                         orientation,
-                        .tiles,
+                        layout,
                         index: data.index,
                     )
                     window.bind(to: newParent, adaptiveWeight: WEIGHT_AUTO, index: 0)

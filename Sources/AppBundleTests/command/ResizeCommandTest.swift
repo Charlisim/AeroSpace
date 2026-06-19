@@ -43,6 +43,22 @@ final class ResizeCommandTest: XCTestCase {
         assertEquals(window3.hWeight, 3)
     }
 
+    func testWidthAdd_resizesDwindleSplitRatio() async throws {
+        var window1: Window!
+        var window2: Window!
+        let root = Workspace.get(byName: name).rootTilingContainer
+        root.layout = .dwindle
+        window1 = TestWindow.new(id: 1, parent: root, adaptiveWeight: 4)
+        window2 = TestWindow.new(id: 2, parent: root, adaptiveWeight: 4)
+        _ = window1.focusWindow()
+
+        let result = try await parseCommand("resize width +2").cmdOrDie.run(.defaultEnv, .emptyStdin)
+
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(window1.hWeight, 6)
+        assertEquals(window2.hWeight, 2)
+    }
+
     func testWidthSubtract_shrinksTargetGrowsSiblings() async throws {
         var window1: Window!
         var window2: Window!
