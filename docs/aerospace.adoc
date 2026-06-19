@@ -9,7 +9,8 @@ aerospace [-h|--help] [-v|--version] <subcommand> [<subcommand-options>...] [<su
 
 == Description
 
-AeroSpace is an i3-like tiling window manager for macOS
+AeroDwindle is a personal fork of AeroSpace focused on a Hyprland-style dwindle layout for macOS.
+The binary and CLI are still named `AeroSpace.app` and `aerospace` for compatibility.
 
 *aerospace* command line program is used to manipulate AeroSpace and query its state.
 

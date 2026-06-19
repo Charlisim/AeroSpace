@@ -1,11 +1,11 @@
 ====
-AeroSpace is an i3-like tiling window manager for macOS
+AeroDwindle is a personal AeroSpace fork with a Hyprland-style dwindle layout for macOS
 
 *Project homepage*: https://github.com/nikitabobko/AeroSpace
 
 image:assets/icon.png[300,300,float="right"]
 
-* xref:guide.adoc[AeroSpace Guide]
+* xref:guide.adoc[AeroDwindle Guide]
 * xref:commands.adoc[AeroSpace Commands]
 * xref:goodies.adoc[AeroSpace Goodies]
 ====

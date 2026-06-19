@@ -20,6 +20,10 @@ aerospace split [-h|--help] [--window-id <window-id>] (horizontal|vertical|oppos
 `split` command exists solely for compatibility with i3.
 Unless you're hardcore i3 user who knows what they are doing, it's recommended to use `join-with`
 
+In AeroDwindle's `dwindle` layout, `split` also works as a split preselection command.
+When the focused window is inside a `dwindle` container, `split horizontal|vertical|opposite` creates a one-child dwindle container with the requested orientation.
+The next tiled window then enters that preselected split.
+
 *If the parent of focused window contains more than one child*, then the command
 
 . Creates a new tiling container
@@ -28,6 +32,9 @@ Unless you're hardcore i3 user who knows what they are doing, it's recommended t
 
 The argument configures orientation of the newly created container.
 `opposite` means opposite orientation compared to the parent container.
+
+In `dwindle`, the newly created container keeps the `dwindle` layout.
+In `tiles`, it keeps the original i3-compatible `tiles` behavior.
 
 *If the parent of the focused window contains only a single child* (the window itself), then `split` command changes the orientation of the parent container
 

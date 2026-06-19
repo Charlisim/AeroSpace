@@ -1,8 +1,12 @@
-= AeroSpace Guide
+= AeroDwindle Guide
 include::util/site-attributes.adoc[]
 :url-search-for-config: https://github.com/search?q=path%3A*aerospace.toml&type=code
 
 include::util/header.adoc[]
+
+NOTE: AeroDwindle is a personal fork of upstream https://github.com/nikitabobko/AeroSpace[AeroSpace].
+It keeps AeroSpace's app/CLI names for now, but adds a Hyprland-style `dwindle` tiling layout.
+Unless a section explicitly mentions AeroDwindle or `dwindle`, most behavior is inherited from upstream AeroSpace.
 
 This Guide is designed to be read from top to bottom as a whole.
 You can skip parts that are obvious.
@@ -266,7 +270,7 @@ WARNING: i3 has a different terminology.
 * Each container can contain arbitrary number of children nodes
 * Windows are the only possible leaf nodes. Windows contain zero children nodes
 * Every container has two properties:
-. <<layouts,Layout>> (Possible values: `tiles`, `accordion`)
+. <<layouts,Layout>> (Possible values: `tiles`, `accordion`, `dwindle`)
 . Orientation (Possible values: `horizontal`, `vertical`)
 
 When we say "layout of the window", we refer to the layout of the window’s parent container.
@@ -288,19 +292,43 @@ The tree structure can be changed with three commands:
 
 . xref:commands.adoc#move[move]
 . xref:commands.adoc#join-with[join-with]
-. xref:commands.adoc#split[split] (it's for compatibility with i3. Please prefer `join-with` over `split`)
+. xref:commands.adoc#split[split] (i3-compatible in `tiles`; dwindle preselection in `dwindle`)
 
 [#layouts]
 === Layouts
 
-In total, AeroSpace provides 4 possible layouts:
+AeroDwindle inherits AeroSpace's original layouts and adds `dwindle`.
+The orientation-specific layouts are:
 
 - `h_tiles` horizontal tiles (in i3, it’s called "horizontal split")
 - `v_tiles` vertical tiles (in i3, it’s called "vertical split")
 - `h_accordion` horizontal accordion (analog of i3’s "tabbed layout")
 - `v_accordion` vertical accordion (analog of i3’s "stacked layout")
+- `dwindle` recursive binary split layout inspired by Hyprland's dwindle behavior
 
 <<tree,From the previous section>>, you’re already familiar with the `tiles` layout.
+
+`dwindle` is different from `tiles`: new windows split the focused or most-recent window instead of becoming another sibling of the root container.
+This creates a recursive binary tree of splits, which tends to feel closer to Hyprland's window placement.
+
+Use `dwindle` by default:
+
+[source,toml]
+----
+default-root-container-layout = 'dwindle'
+----
+
+Useful dwindle commands:
+
+[source,bash]
+----
+aerospace layout dwindle --root
+aerospace split vertical
+aerospace resize smart +50
+----
+
+In `dwindle`, `resize` changes the ratio of the split that contains the focused window.
+In `dwindle`, `split horizontal|vertical|opposite` preselects the orientation for the next window that appears in that focused split.
 
 Accordion is a layout where windows are placed on top of each other.
 
