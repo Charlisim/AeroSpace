@@ -222,6 +222,29 @@ private func unbindAndGetBindingDataForNewTilingWindow(_ workspace: Workspace, w
     window?.unbindFromParent() // It's important to unbind to get correct data from below
     let mruWindow = workspace.mostRecentWindowRecursive
     if let mruWindow, let tilingParent = mruWindow.parent as? TilingContainer {
+        if tilingParent.layout == .dwindle {
+            if tilingParent.children.count <= 1 {
+                return BindingData(
+                    parent: tilingParent,
+                    adaptiveWeight: WEIGHT_AUTO,
+                    index: mruWindow.ownIndex.orDie() + 1,
+                )
+            }
+
+            let splitOrientation = mruWindow.lastAppliedLayoutVirtualRect
+                .map { $0.width >= $0.height ? Orientation.h : .v }
+                ?? tilingParent.orientation.opposite
+            let mruBinding = mruWindow.unbindFromParent()
+            let split = TilingContainer(
+                parent: tilingParent,
+                adaptiveWeight: mruBinding.adaptiveWeight,
+                splitOrientation,
+                .dwindle,
+                index: mruBinding.index,
+            )
+            mruWindow.bind(to: split, adaptiveWeight: WEIGHT_AUTO, index: 0)
+            return BindingData(parent: split, adaptiveWeight: WEIGHT_AUTO, index: INDEX_BIND_LAST)
+        }
         return BindingData(
             parent: tilingParent,
             adaptiveWeight: WEIGHT_AUTO,

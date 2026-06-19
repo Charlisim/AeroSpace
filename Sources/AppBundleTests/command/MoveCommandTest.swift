@@ -338,6 +338,8 @@ extension TreeNode {
                         container.orientation == .h
                             ? .h_tiles(container.children.map(\.layoutDescription))
                             : .v_tiles(container.children.map(\.layoutDescription))
+                    case .dwindle:
+                        .dwindle(container.children.map(\.layoutDescription))
                     case .accordion:
                         container.orientation == .h
                             ? .h_accordion(container.children.map(\.layoutDescription))
@@ -351,6 +353,7 @@ enum LayoutDescription: Equatable {
     case workspace([LayoutDescription])
     case h_tiles([LayoutDescription])
     case v_tiles([LayoutDescription])
+    case dwindle([LayoutDescription])
     case h_accordion([LayoutDescription])
     case v_accordion([LayoutDescription])
     case floatingWindowsContainer([LayoutDescription])

@@ -46,6 +46,8 @@ extension TreeNode {
                 switch container.layout {
                     case .tiles:
                         try await container.layoutTiles(point, width: width, height: height, virtual: virtual, context)
+                    case .dwindle:
+                        try await container.layoutDwindle(point, width: width, height: height, virtual: virtual, context)
                     case .accordion:
                         try await container.layoutAccordion(point, width: width, height: height, virtual: virtual, context)
                 }
@@ -137,6 +139,76 @@ extension TilingContainer {
             )
             virtualPoint = orientation == .h ? virtualPoint.addingXOffset(child.hWeight) : virtualPoint.addingYOffset(child.vWeight)
             point = orientation == .h ? point.addingXOffset(child.hWeight) : point.addingYOffset(child.vWeight)
+        }
+    }
+
+    @MainActor
+    fileprivate func layoutDwindle(_ point: CGPoint, width: CGFloat, height: CGFloat, virtual: Rect, _ context: LayoutContext) async throws {
+        switch children.count {
+            case 0:
+                return
+            case 1:
+                try await children[0].layoutRecursive(point, width: width, height: height, virtual: virtual, context)
+            case 2:
+                let rawGap = context.resolvedGaps.inner.get(orientation).toDouble()
+                let firstPhysicalSize = ((orientation == .h ? width : height) - rawGap / 2) / 2
+                let secondPhysicalSize = ((orientation == .h ? width : height) - rawGap / 2) - firstPhysicalSize
+                let firstVirtualSize = (orientation == .h ? virtual.width : virtual.height) / 2
+                let secondVirtualSize = (orientation == .h ? virtual.width : virtual.height) - firstVirtualSize
+
+                try await children[0].layoutRecursive(
+                    point,
+                    width: orientation == .h ? firstPhysicalSize : width,
+                    height: orientation == .v ? firstPhysicalSize : height,
+                    virtual: Rect(
+                        topLeftX: virtual.topLeftX,
+                        topLeftY: virtual.topLeftY,
+                        width: orientation == .h ? firstVirtualSize : virtual.width,
+                        height: orientation == .v ? firstVirtualSize : virtual.height,
+                    ),
+                    context,
+                )
+
+                let secondPoint = point.addingOffset(orientation, firstPhysicalSize + rawGap)
+                let secondVirtualPoint = virtual.topLeftCorner.addingOffset(orientation, firstVirtualSize)
+                try await children[1].layoutRecursive(
+                    secondPoint,
+                    width: orientation == .h ? secondPhysicalSize : width,
+                    height: orientation == .v ? secondPhysicalSize : height,
+                    virtual: Rect(
+                        topLeftX: secondVirtualPoint.x,
+                        topLeftY: secondVirtualPoint.y,
+                        width: orientation == .h ? secondVirtualSize : virtual.width,
+                        height: orientation == .v ? secondVirtualSize : virtual.height,
+                    ),
+                    context,
+                )
+            default:
+                try await layoutDwindleFallback(point, width: width, height: height, virtual: virtual, context)
+        }
+    }
+
+    @MainActor
+    private func layoutDwindleFallback(_ point: CGPoint, width: CGFloat, height: CGFloat, virtual: Rect, _ context: LayoutContext) async throws {
+        var point = point
+        var virtualPoint = virtual.topLeftCorner
+        let physicalSize = (orientation == .h ? width : height) / CGFloat(children.count)
+        let virtualSize = (orientation == .h ? virtual.width : virtual.height) / CGFloat(children.count)
+        for child in children {
+            try await child.layoutRecursive(
+                point,
+                width: orientation == .h ? physicalSize : width,
+                height: orientation == .v ? physicalSize : height,
+                virtual: Rect(
+                    topLeftX: virtualPoint.x,
+                    topLeftY: virtualPoint.y,
+                    width: orientation == .h ? virtualSize : virtual.width,
+                    height: orientation == .v ? virtualSize : virtual.height,
+                ),
+                context,
+            )
+            point = point.addingOffset(orientation, physicalSize)
+            virtualPoint = virtualPoint.addingOffset(orientation, virtualSize)
         }
     }
 

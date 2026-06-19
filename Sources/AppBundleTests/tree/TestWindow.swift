@@ -3,6 +3,7 @@ import AppKit
 
 final class TestWindow: Window, CustomStringConvertible {
     private var _rect: Rect?
+    var rect: Rect? { _rect }
     var isMacosFullscreenForTest = false
 
     @MainActor
@@ -39,6 +40,12 @@ final class TestWindow: Window, CustomStringConvertible {
 
     @MainActor override func getAxRect() async throws -> Rect? { // todo change to not Optional
         _rect
+    }
+
+    override func setAxFrame(_ topLeft: CGPoint?, _ size: CGSize?) {
+        let topLeft = topLeft ?? _rect?.topLeftCorner ?? .zero
+        let size = size ?? _rect?.size ?? .zero
+        _rect = Rect(topLeftX: topLeft.x, topLeftY: topLeft.y, width: size.width, height: size.height)
     }
 
     @MainActor override func getAxSize() async throws -> CGSize? {
